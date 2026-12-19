@@ -1,5 +1,5 @@
 from sqlalchemy.orm import DeclarativeBase, mapped_column, Mapped
-from sqlalchemy import Text
+from sqlalchemy import Text, Index
 from pgvector.sqlalchemy import Vector
 
 from app.config import settings
@@ -11,6 +11,14 @@ class Base(DeclarativeBase):
 
 class Chunk(Base):
     __tablename__ = 'chunks'
+    __table_args__ = (
+        Index(
+            'ix_chunks_embedding',
+            'embedding',
+            postgresql_using='hnsw',
+            postgresql_ops={'embedding': 'vector_cosine_ops'}
+        ),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     content: Mapped[str] = mapped_column(Text, nullable=False)

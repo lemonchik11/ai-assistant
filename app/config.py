@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     DIMENSIONS: int = 768
     CHAT_MODEL: str = 'gemini-3.6-flash'
     CHAT_MODEL_PROVIDER: str = 'google_genai'
-    MAX_DISTANCE: float = 0.25
+    MAX_DISTANCE: float = 0.3
 
 
 settings = Settings()

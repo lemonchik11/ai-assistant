@@ -20,7 +20,12 @@ def ask(
         llm: Annotated[BaseChatModel, Depends(get_llm)],
         db: Annotated[Session, Depends(get_db)]
     ) -> ChatResponse:
-    return ChatResponse(answer=answer(db, payload.question, llm))
+    response = answer(db, payload.question, llm)
+
+    if response.needs_human_support:
+        print('Зовём поддержку!')
+
+    return response
 
 
 @router.post('/agent')

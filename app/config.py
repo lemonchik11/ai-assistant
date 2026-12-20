@@ -16,11 +16,12 @@ class Settings(BaseSettings):
 
     CHAT_MODEL_API_KEY: str
     DATABASE_URL: str
-    EMBEDDING_MODEL: str = 'gemini-embedding-001'
-    DIMENSIONS: int = 768
-    CHAT_MODEL: str = 'gemini-3.6-flash'
-    CHAT_MODEL_PROVIDER: str = 'google_genai'
-    MAX_DISTANCE: float = 0.3
+    EMBEDDING_MODEL: str
+    DIMENSIONS: int
+    CHAT_MODEL: str
+    CHAT_MODEL_PROVIDER: str
+    MAX_DISTANCE: float = 0.55
+    CHAT_MODEL_BASE_URL: str
 
 
 settings = Settings()

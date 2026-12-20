@@ -1,5 +1,3 @@
-
-
 from sqlalchemy.orm import Session
 
 from app.ai.embeddings import EmbeddingTaskType, embed

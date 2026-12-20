@@ -1,7 +1,10 @@
 from enum import StrEnum
 
-from google import genai
-from google.genai import types
+# from google import genai
+# from google.genai import types
+from functools import cache
+
+from langchain.embeddings import init_embeddings
 
 from app.config import settings
 
@@ -11,16 +14,19 @@ class EmbeddingTaskType(StrEnum):
     RETRIEVAL_QUERY = 'RETRIEVAL_QUERY'
 
 
-def embed(texts: list[str], task_type: EmbeddingTaskType):
-    with genai.Client(api_key=settings.CHAT_MODEL_API_KEY) as client:
-        response = client.models.embed_content(
-            model=settings.EMBEDDING_MODEL,
-            contents=texts,
-            config=types.EmbedContentConfig(
-                task_type=task_type,
-                output_dimensionality=settings.DIMENSIONS
-            )
-        )
-    return [embedding.values for embedding in response.embeddings]
+
+@cache
+def get_embeddings():
+    return init_embeddings(
+        settings.EMBEDDING_MODEL,
+        provider=settings.CHAT_MODEL_PROVIDER,
+        api_key=settings.CHAT_MODEL_API_KEY,
+        dimensions=settings.DIMENSIONS,
+        base_url=settings.CHAT_MODEL_BASE_URL
+    )
 
 
+def embed(texts: list[str], task_type: EmbeddingTaskType) -> list[list[float]]:
+    embeddings = get_embeddings()
+
+    return embeddings.embed_documents(texts)

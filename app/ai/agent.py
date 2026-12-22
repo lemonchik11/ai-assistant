@@ -8,6 +8,7 @@ from langchain.agents.structured_output import ToolStrategy
 from app.ai.prompts import SYSTEM_PROMPT
 from app.db.session import SessionLocal
 from app.repositories.support_tickets import save_ticket
+from app.services.billing import read_payment_history, read_subscription
 from app.services.knowledge import get_context
 from app.schemas.ask import AgentResponse
 
@@ -20,23 +21,13 @@ BILLING_ID = 'demo-billing-1'
 @tool
 def get_subscription() -> dict:
     """Возвращает информацию о текущей подписке пользователя: тарифный план (plan), статус (status) и идентификатор биллинга (billing_id)."""
-    return {
-        'plan': 'Pro',
-        'status': 'active',
-        'billing_id': BILLING_ID
-    }
+    return read_subscription()
 
 
 @tool
 def get_payment_history(billing_id: str) -> list[dict] | str:
     """Возвращает историю платежей пользователя по его billing_id. Сначала получи billing_id через get_subscription."""
-    if billing_id != BILLING_ID:
-        return 'Аккаунт не найден.'
-
-    return [
-        {"date": "2026-11-15", "amount": 1490, "status": "paid"},
-        {"date": "2026-10-15", "amount": 1490, "status": "paid"},
-    ]
+    return read_payment_history(billing_id)
 
 
 @tool

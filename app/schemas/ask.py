@@ -1,5 +1,7 @@
 from pydantic import BaseModel, Field
 
+from app.ai.workflow import Category
+
 
 class ChatRequest(BaseModel):
     question: str
@@ -23,3 +25,8 @@ class ChatResponse(BaseModel):
 class AgentResponse(BaseModel):
     answer: str
     ticket: int | None
+
+
+class WorkFlowResponse(BaseModel):
+    category: Category
+    answer: str

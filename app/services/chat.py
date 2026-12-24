@@ -1,3 +1,5 @@
+from typing import Any, Generator
+
 from langchain.chat_models import BaseChatModel
 from langchain_core.prompts import ChatPromptTemplate
 from sqlalchemy.orm import Session
@@ -26,3 +28,25 @@ def answer(db: Session, question: str, llm: BaseChatModel) -> ChatResponse:
 
     chain = prompt | llm
     return chain.invoke({'context': context, 'question': question})
+
+
+def answer_stream(db: Session, question: str, llm: BaseChatModel) -> Generator[ChatResponse, None, None]:
+    context = get_context(db, question)
+
+    if not context:
+        yield ChatResponse(
+            answer='В базе знаний нет информации для ответа.',
+            source_ids=[],
+            needs_human_support=True
+        )
+        return
+
+    prompt = ChatPromptTemplate.from_messages([
+        ('system', SYSTEM_PROMPT),
+        ('human', 'Контекст: {context}. Вопрос: {question}')
+    ])
+
+    chain = prompt | llm
+
+    for chunk in chain.stream({'context': context, 'question': question}):
+        yield chunk
